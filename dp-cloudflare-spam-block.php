@@ -3,7 +3,7 @@
  * Plugin Name:       Comment Spam → Cloudflare Block
  * Plugin URI:        https://duellingpixels.com/
  * Description:       When a comment is marked as spam, the commenter's IP is added to a Cloudflare IP Access Rule (Block), stopping them at Cloudflare's edge. Built to complement WP fail2ban on Cloudflare-proxied sites.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 5.6
  * Requires PHP:      7.4
  * Author:            Duelling Pixels
@@ -21,7 +21,7 @@ namespace DP\CommentSpamCloudflare;
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DPCSB_VERSION', '1.0.0' );
+define( 'DPCSB_VERSION', '1.0.1' );
 define( 'DPCSB_FILE', __FILE__ );
 define( 'DPCSB_DIR', plugin_dir_path( __FILE__ ) );
 define( 'DPCSB_URL', plugin_dir_url( __FILE__ ) );

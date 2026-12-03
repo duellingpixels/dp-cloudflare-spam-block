@@ -10,7 +10,7 @@ API. The bot is stopped at Cloudflare before it reaches WordPress again.
 
 - **Requires:** WordPress 5.6+, PHP 7.4+, a site proxied through Cloudflare
 - **License:** GPL-2.0-or-later
-- **Stable version:** 1.0.0
+- **Stable version:** 1.0.1
 
 ---
 
@@ -162,6 +162,9 @@ plugin is specifically for Cloudflare-proxied sites.
 ---
 
 ## Changelog
+
+### 1.0.1
+- Fixed the look-up of an existing Cloudflare rule. It used filter names Cloudflare does not publish, so after a failed block or a failed connection test the plugin could record or delete a rule for a different address. The look-up now uses `configuration.target` and `configuration.value`, and only accepts a block rule whose address matches.
 
 ### 1.0.0
 - Initial release.

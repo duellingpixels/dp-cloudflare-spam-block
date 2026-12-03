@@ -4,7 +4,7 @@ Tags: spam, comments, cloudflare, fail2ban, security
 Requires at least: 5.6
 Tested up to: 6.5
 Requires PHP: 7.4
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -79,6 +79,9 @@ The plugin's option and table are removed. Existing Cloudflare rules are left in
 place on purpose, so an accidental uninstall doesn't silently unblock everyone.
 
 == Changelog ==
+
+= 1.0.1 =
+* Fixed the look-up of an existing Cloudflare rule. It used filter names Cloudflare does not publish, so after a failed block or a failed connection test the plugin could record or delete a rule for a different address. The look-up now only accepts a block rule whose address matches.
 
 = 1.0.0 =
 * Initial release.

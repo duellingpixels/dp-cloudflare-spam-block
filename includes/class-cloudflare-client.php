@@ -96,19 +96,54 @@ class Cloudflare_Client {
 	/**
 	 * Find an existing block rule for an IP. Returns the rule id, or '' if none
 	 * (or on error).
+	 *
+	 * Cloudflare names the filters `configuration.target` and
+	 * `configuration.value`. Every rule returned is also compared with the
+	 * address asked for, so a rule for any other address is never returned.
 	 */
 	public function find_rule_for_ip( string $ip ): string {
-		$path = sprintf(
-			'/zones/%s/firewall/access_rules/rules?configuration_target=%s&configuration_value=%s&per_page=1',
+		$target = self::target_for( $ip );
+		$path   = sprintf(
+			'/zones/%s/firewall/access_rules/rules?configuration.target=%s&configuration.value=%s&per_page=50',
 			$this->zone_id,
-			self::target_for( $ip ),
+			$target,
 			rawurlencode( $ip )
 		);
 		$res = $this->request( 'GET', $path );
-		if ( is_wp_error( $res ) ) {
+		if ( is_wp_error( $res ) || ! isset( $res['result'] ) || ! is_array( $res['result'] ) ) {
 			return '';
 		}
-		return (string) ( $res['result'][0]['id'] ?? '' );
+		foreach ( $res['result'] as $rule ) {
+			if ( ! is_array( $rule ) ) {
+				continue;
+			}
+			if ( 'block' !== ( $rule['mode'] ?? '' ) ) {
+				continue;
+			}
+			if ( $target !== ( $rule['configuration']['target'] ?? '' ) ) {
+				continue;
+			}
+			if ( self::same_address( $ip, (string) ( $rule['configuration']['value'] ?? '' ) ) ) {
+				return (string) ( $rule['id'] ?? '' );
+			}
+		}
+		return '';
+	}
+
+	/**
+	 * True when two strings are the same IP address. IPv6 addresses can be
+	 * written in more than one way, so they are compared in binary form.
+	 */
+	private static function same_address( string $a, string $b ): bool {
+		if ( '' === $a || '' === $b ) {
+			return false;
+		}
+		if ( $a === $b ) {
+			return true;
+		}
+		$bin_a = @inet_pton( $a ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		$bin_b = @inet_pton( $b ); // phpcs:ignore WordPress.PHP.NoSilencedErrors.Discouraged
+		return false !== $bin_a && false !== $bin_b && $bin_a === $bin_b;
 	}
 
 	/**
